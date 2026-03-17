@@ -1,0 +1,231 @@
+-- MVSD V2 | by redkid
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+local Window = Rayfield:CreateWindow({
+   Name = "MVSD V2 | by redkid",
+   LoadingTitle = "MVSD V2",
+   LoadingSubtitle = "PVP HUB",
+   ConfigurationSaving = {Enabled = false}
+})
+
+-- Tabs
+local UtilTab = Window:CreateTab("Tiện ích", 4483362458)
+local EspTab = Window:CreateTab("ESP", 4483362458)
+local HitboxTab = Window:CreateTab("Hitbox", 4483362458)
+local TpTab = Window:CreateTab("Teleport", 4483362458)
+
+local player = game.Players.LocalPlayer
+
+------------------------------------------------
+-- ⚙️ TIỆN ÍCH
+------------------------------------------------
+
+-- SPEED
+UtilTab:CreateInput({
+   Name = "Speed",
+   PlaceholderText = "Nhập speed",
+   Callback = function(v)
+      if player.Character then
+         player.Character.Humanoid.WalkSpeed = tonumber(v)
+      end
+   end
+})
+
+-- JUMP
+UtilTab:CreateInput({
+   Name = "Jump",
+   PlaceholderText = "Nhập jump",
+   Callback = function(v)
+      if player.Character then
+         player.Character.Humanoid.JumpPower = tonumber(v)
+      end
+   end
+})
+
+-- NOCLIP
+local noclip = false
+UtilTab:CreateToggle({
+   Name = "Noclip",
+   CurrentValue = false,
+   Callback = function(v)
+      noclip = v
+      game:GetService("RunService").Stepped:Connect(function()
+         if noclip and player.Character then
+            for _,p in pairs(player.Character:GetDescendants()) do
+               if p:IsA("BasePart") then
+                  p.CanCollide = false
+               end
+            end
+         end
+      end)
+   end
+})
+
+-- SPIN
+local spin = false
+UtilTab:CreateToggle({
+   Name = "Spin (100)",
+   Callback = function(v)
+      spin = v
+      while spin do
+         if player.Character then
+            player.Character.HumanoidRootPart.CFrame *= CFrame.Angles(0, math.rad(100), 0)
+         end
+         task.wait()
+      end
+   end
+})
+
+-- AIMBOT
+local aimbot = false
+UtilTab:CreateToggle({
+   Name = "Aimbot (Lock Cam)",
+   Callback = function(v)
+      aimbot = v
+      while aimbot do
+         local closest = nil
+         local dist = math.huge
+
+         for _,plr in pairs(game.Players:GetPlayers()) do
+            if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+               local d = (plr.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+               if d < dist then
+                  dist = d
+                  closest = plr
+               end
+            end
+         end
+
+         if closest then
+            workspace.CurrentCamera.CFrame = CFrame.new(
+               workspace.CurrentCamera.CFrame.Position,
+               closest.Character.HumanoidRootPart.Position
+            )
+         end
+
+         task.wait()
+      end
+   end
+})
+
+------------------------------------------------
+-- 👁 ESP
+------------------------------------------------
+
+local function createESP(target)
+   local hl = Instance.new("Highlight")
+   hl.Parent = target
+end
+
+-- ESP PLAYER
+EspTab:CreateToggle({
+   Name = "ESP Player",
+   Callback = function(v)
+      for _,plr in pairs(game.Players:GetPlayers()) do
+         if plr ~= player and plr.Character then
+            if v then
+               createESP(plr.Character)
+            else
+               for _,x in pairs(plr.Character:GetChildren()) do
+                  if x:IsA("Highlight") then x:Destroy() end
+               end
+            end
+         end
+      end
+   end
+})
+
+-- ESP NPC
+EspTab:CreateToggle({
+   Name = "ESP NPC",
+   Callback = function(v)
+      for _,m in pairs(workspace:GetDescendants()) do
+         if m:IsA("Model") and m:FindFirstChild("Humanoid") and not game.Players:GetPlayerFromCharacter(m) then
+            if v then
+               createESP(m)
+            else
+               for _,x in pairs(m:GetChildren()) do
+                  if x:IsA("Highlight") then x:Destroy() end
+               end
+            end
+         end
+      end
+   end
+})
+
+-- ESP TEAM
+EspTab:CreateToggle({
+   Name = "ESP Team",
+   Callback = function(v)
+      for _,plr in pairs(game.Players:GetPlayers()) do
+         if plr.Team == player.Team and plr ~= player and plr.Character then
+            if v then createESP(plr.Character)
+            else
+               for _,x in pairs(plr.Character:GetChildren()) do
+                  if x:IsA("Highlight") then x:Destroy() end
+               end
+            end
+         end
+      end
+   end
+})
+
+-- ESP ĐỐI THỦ
+EspTab:CreateToggle({
+   Name = "ESP Enemy",
+   Callback = function(v)
+      for _,plr in pairs(game.Players:GetPlayers()) do
+         if plr.Team ~= player.Team and plr.Character then
+            if v then createESP(plr.Character)
+            else
+               for _,x in pairs(plr.Character:GetChildren()) do
+                  if x:IsA("Highlight") then x:Destroy() end
+               end
+            end
+         end
+      end
+   end
+})
+
+------------------------------------------------
+-- 📦 HITBOX
+------------------------------------------------
+
+local function setHitbox(size)
+   for _,plr in pairs(game.Players:GetPlayers()) do
+      if plr ~= player and plr.Character and plr.Character:FindFirstChild("HumanoidRootPart") then
+         local hrp = plr.Character.HumanoidRootPart
+         hrp.Size = Vector3.new(size,size,size)
+         hrp.Transparency = 0.5
+         hrp.CanCollide = false
+      end
+   end
+end
+
+for _,size in pairs({100,200,300,400,500}) do
+   HitboxTab:CreateToggle({
+      Name = "Hitbox "..size,
+      Callback = function(v)
+         if v then setHitbox(size) end
+      end
+   })
+end
+
+------------------------------------------------
+-- 📍 TELEPORT
+------------------------------------------------
+
+TpTab:CreateInput({
+   Name = "Teleport tới player",
+   PlaceholderText = "Nhập tên",
+   Callback = function(name)
+      for _,plr in pairs(game.Players:GetPlayers()) do
+         if string.find(plr.Name:lower(), name:lower()) then
+            if plr.Character and player.Character then
+               player.Character.HumanoidRootPart.CFrame = plr.Character.HumanoidRootPart.CFrame + Vector3.new(0,3,0)
+            end
+         end
+      end
+   end
+})
